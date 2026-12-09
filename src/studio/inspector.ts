@@ -342,7 +342,17 @@ function contentTab(ctx: InspectorContext): HTMLElement[] {
     case 'video': {
       const c = block.content, src = c.assetId ? ctx.assetSource(c.assetId) : undefined;
       const host = h('div', { class: 'classic-settings' });
-      extendedSettings(host, block, ctx.project, (mutate, key, redraw) => change(mutate, { ...(key ? { group: key } : {}), redraw: !!redraw }), (file, kind, assign, input) => ctx.upload(file, kind, assign, input));
+      // Apply captions, Import WebVTT captions and Clear captions change the cues the Captions list below shows, so the
+      // panel redraws for them; the redraw removes the caption file panel's own message, so the outcome is told in a toast
+      // and announced instead.
+      const settingsChange = (mutate: (b: Block) => void, key?: string, redraw?: boolean) => {
+        const trial = structuredClone(block); mutate(trial);
+        const cues = trial.type === 'video' && JSON.stringify(trial.content.captions) !== JSON.stringify(c.captions) ? trial.content.captions.length : -1;
+        const done = change(mutate, { ...(key ? { group: key } : {}), redraw: !!redraw || cues >= 0 });
+        if (done && cues >= 0) { const message = cues ? `Captions applied: ${cues} ${cues === 1 ? 'caption' : 'captions'}.` : 'Captions cleared. Undo can restore them.'; toast(message); announce(message); }
+        return done;
+      };
+      extendedSettings(host, block, ctx.project, settingsChange, (file, kind, assign, input) => ctx.upload(file, kind, assign, input));
       out.push(h('section', { class: 'insp-sec' }, [heading('Video file, transcript and caption file'), host]));
       out.push(h('section', { class: 'insp-sec' }, [heading(`Captions (${c.captions.length})`), cueEditor({ ...(src ? { src } : {}), cues: c.captions, withEnd: true, noun: 'Caption', textLabel: 'Text', multiline: true, max: 500, textMax: 5000,
         make: start => ({ start, end: Math.round((start + 3) * 10) / 10, text: '' }), change: cues => set<'video'>(b => { b.content.captions = cues.map(q => ({ start: q.start, end: q.end ?? q.start + 3, text: q.text })); }) })]));
