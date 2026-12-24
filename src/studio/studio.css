@@ -283,6 +283,9 @@ dialog.content-dialog>*+*{margin-top:10px}
 .lesson-side{padding:14px;display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}
 .side-h{font-size:16px;margin:0}
 .insp{display:grid;gap:10px}
+/* A long label, such as a bank name in "Edit the questions in ...", wraps inside the panel instead of widening it. */
+.tabpanel>*,.insp-sec>*{min-width:0}
+.insp .btn{max-width:100%;white-space:normal;text-align:start;padding-block:.3rem;overflow-wrap:anywhere}
 .insp-title{display:flex;align-items:center;gap:8px}.insp-title h2{font-size:16px;margin:0}.insp-title .icon{color:var(--accent)}
 .insp-back{display:flex}
 .tabs{display:flex;border-bottom:1px solid var(--line);gap:2px}
@@ -306,6 +309,13 @@ dialog.content-dialog>*+*{margin-top:10px}
 .classic-settings input:not([type=checkbox]):not([type=radio]),.classic-settings select,.classic-settings textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);padding:.4rem .55rem;font-weight:400}
 .classic-settings button{justify-self:start;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);padding:.3rem .6rem;font-weight:600}
 .classic-settings fieldset{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px;display:grid;gap:8px}
+/* A checkbox sits beside its words, as everywhere else in the studio. */
+.classic-settings label:has(>input[type=checkbox]),.classic-settings label:has(>input[type=radio]){display:flex;align-items:flex-start;gap:.5rem;font-weight:400}
+.classic-settings label>input[type=checkbox],.classic-settings label>input[type=radio]{margin:.2rem 0 0;flex:none;width:auto}
+/* Add, move and remove item buttons: small buttons in a wrapping row, not full-width bars. */
+.classic-settings .list-item-controls{flex-direction:row;flex-wrap:wrap;gap:6px;margin:0}
+.classic-settings .list-item-controls button{justify-self:auto;font-size:13px;min-height:30px;padding:.2rem .6rem;color:var(--fg);background:var(--panel)}
+.classic-settings .list-item-controls button:disabled{opacity:.55;cursor:default}
 /* Block picker */
 dialog.picker{width:min(880px,calc(100vw - 24px))}
 dialog.picker .dlg-body{display:grid;gap:12px}

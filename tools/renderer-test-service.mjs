@@ -25,6 +25,8 @@ if(action==='stop'){
  try{await cleanup(JSON.parse(await readFile(statePath,'utf8')));console.log('Removed the disposable renderer and its socket fixture.');}
  catch(error){if(error.code!=='ENOENT')throw error;}
 }else if(action==='start'){
+ // The renderer shares a Unix socket and the caller's group with this computer, which Windows has neither of.
+ if(process.platform==='win32')throw new Error('The disposable renderer needs Linux or macOS. On Windows, run the whole app in containers instead: see "On Windows" in docs/DEVELOPMENT.md.');
  assert.match(image??'',/^[a-zA-Z0-9][a-zA-Z0-9./:@_-]*$/,'Usage: node tools/renderer-test-service.mjs start IMAGE | stop');
  await mkdir('.local',{recursive:true});
  try{await stat(statePath);throw new Error('A renderer fixture is already recorded; stop it before starting another.');}catch(error){if(error.code!=='ENOENT')throw error;}

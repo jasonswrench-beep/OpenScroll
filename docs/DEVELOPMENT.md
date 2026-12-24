@@ -22,6 +22,8 @@ node tools/renderer-test-service.mjs start openscroll:renderer
 npm run dev
 ```
 
+**On Windows**, the disposable renderer above does not run: it shares a Unix socket and the caller's group with the host, which Windows has neither of, and `renderer-test-service.mjs` stops with a message that says so. Use the [containerized application](#containerized-application) instead, which runs the app, database and renderer together in Docker and needs none of the steps above after `.env` is in place.
+
 The development browser server listens on port 5173 and proxies `/api` to the API on port 3000. Both bind to loopback. The API verifies its runtime-only environment, restricted database role/privileges, connection and migration version before accepting requests. Vite reloads browser edits; restart `npm run dev` after server edits. Ctrl+C stops both application processes. The isolated PDF renderer is a separate disposable service: stop it with `node tools/renderer-test-service.mjs stop` after use. `npm run db:down` stops PostgreSQL without deleting its data volume.
 
 The local example contains separate bootstrap/provision, migrator/admin and restricted runtime connections. `db:provision` explicitly reads the disposable bootstrap URL and runtime/migrator password inputs; `db:migrate` uses only `ADMIN_DATABASE_URL`; the app uses only restricted `DATABASE_URL`. Existing development `.env` files need the new separate settings reviewed/copied without overwriting their existing values. There is no fallback to a shared superuser app login. The example passwords are exclusively for this local database. Do not use this Compose configuration as an Internet-facing deployment. Preserve existing `.env` files and do not commit credentials.
