@@ -57,6 +57,7 @@ test('anonymous visitors see the public landing page without authoring bundles o
   await expect(page.locator('#public-landing')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/account/');
   await expect(page.getByRole('link', { name: 'Request an author account', exact: true })).toHaveAttribute('href', '/account/');
+  await expect(page.getByRole('link', { name: 'Request an author account', exact: true })).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(page.getByRole('link', { name: /self.host/i })).toHaveAttribute('href', /SELF-HOSTING/);
   await expect(page.locator('#library-panel, #project-details, #outline-course-title')).toHaveCount(0);
   expect(requests.filter(path => path.startsWith('/api/'))).toEqual([]);
