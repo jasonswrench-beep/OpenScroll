@@ -94,13 +94,18 @@ from menus, and a route check beside it. See [SCENARIOS.md](SCENARIOS.md).
 - **Preview** opens the real learner player at the lesson being edited, at desktop, tablet (768 px) or phone
   (375 px) width, with a lesson menu and Restart. Practice progress stays in the preview; closing returns to the
   editor where you were.
+- **Test in Track** (top bar) builds a SCORM 1.2 or 2004 package from the current edits and downloads it, then says how
+  to open it in OpenStage Track, a separate free program that plays a package the way an LMS would and shows what it
+  reports. The package is the one Export makes. A website cannot start a program on the author's computer or see whether
+  it is installed, so the author opens the file in Track, and the dialog always links to Track's download page.
 - **Theme studio** (Course details, Open the theme studio) sets the accent colour, cover layout, lesson header,
   body text, reading width and lesson order beside a live preview of the cover and a sample lesson. It reports the
   accent's contrast: buttons use white or dark text, whichever reads better, and a light accent is darkened for
   headings and links on white.
 - **Export** names how many issues block export (with a link to Checks), recommends SCORM 2004 for courses with
-  written responses, and gives the next step for each file: upload to the LMS (test in Package Doctor first), put
-  the website on a server, or check the PDF's tags in PDFRemediator. The editable project can always be downloaded.
+  written responses, and gives the next step for each file: upload to the LMS (test in Package Doctor or
+  OpenStage Track first), put the website on a server, or check the PDF's tags in PDFRemediator. The editable project
+  can always be downloaded.
 
 ## Addresses
 

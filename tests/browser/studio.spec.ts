@@ -85,6 +85,22 @@ test('an author adds a person from the character library and every pose arrives 
   for(const pose of aisyah.poses){expect(pose.alt).toMatch(/^Aisyah, /);expect(document.assets.find((a:{id:string})=>a.id===pose.imageId)?.mediaType).toBe('image/webp');}
 });
 
+test('Test in Track downloads the package Export makes and says how to open it',async({page})=>{
+  await page.goto(`/studio/#course=${id}`);
+  const open=page.getByRole('button',{name:'Test in Track',exact:true});await open.click();
+  const dialog=page.getByRole('dialog',{name:'Test in Track'}),steps=dialog.getByRole('heading',{name:'Now open it in Track'});
+  await expect(dialog.getByRole('link',{name:/^Get OpenStage Track/})).toHaveAttribute('href','https://github.com/jasonswrench-beep/openstage_track/releases/latest');
+  await expect(steps).toBeHidden();
+  await dialog.getByLabel('Package to test').selectOption('SCORM 2004');
+  const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download test package'}).click();
+  const file=await download;expect(file.suggestedFilename()).toBe('welcome-to-openscroll-scorm-2004.zip');
+  await expect(steps).toBeVisible();await expect(dialog.getByRole('listitem').last()).toContainText('welcome-to-openscroll-scorm-2004.zip');
+  await axe(page);
+  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.keyboard.press('Escape');await expect(dialog).toBeHidden();await expect(open).toBeFocused();
+  await open.click();await expect(dialog.getByLabel('Package to test')).toHaveValue('scorm-2004');
+});
+
 test('the studio redirects people without authoring access to their account page',async({browser})=>{
   const context=await browser.newContext({storageState:{cookies:[],origins:[]}});const page=await context.newPage();
   await page.goto('/studio/');await expect(page).toHaveURL(/\/account\/?/);

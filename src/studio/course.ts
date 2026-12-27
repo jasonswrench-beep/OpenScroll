@@ -3,7 +3,7 @@
  * saving with recovery and conflict handling, and the lesson editor. All saving goes through the shared
  * SaveController and revision-checked API.
  */
-import { Library, Palette, ListChecks, ArrowUp, ArrowDown, ArrowLeft, Ellipsis, Pencil, Copy, Trash2, Plus, Eye, Package, CircleCheck, LoaderCircle, TriangleAlert, OctagonAlert, Camera, Download, RotateCcw, Settings2, ImagePlus, X as XIcon, Globe, GraduationCap, FileText, FileArchive, FolderInput } from 'lucide';
+import { Library, Palette, ListChecks, ClipboardCheck, ArrowUp, ArrowDown, ArrowLeft, Ellipsis, Pencil, Copy, Trash2, Plus, Eye, Package, CircleCheck, LoaderCircle, TriangleAlert, OctagonAlert, Camera, Download, RotateCcw, Settings2, ImagePlus, X as XIcon, Globe, GraduationCap, FileText, FileArchive, FolderInput } from 'lucide';
 import type { Account } from '../client/account-api.js';
 import { SaveController, type RecoveryDraft } from '../client/save-controller.js';
 import { readDraft, storeDraft } from '../client/recovery.js';
@@ -22,6 +22,7 @@ import { courseChecks, hasWrittenResponses, type CheckIssue } from '../project/c
 import { checksDialog, checksBadge } from './checks-panel.js';
 import { features } from './features.js';
 import { previewDialog } from './preview.js';
+import { trackDialog } from './track.js';
 import { themeStudio, accentReport } from './theme-studio.js';
 import { resourcesView, type ResourceTab } from './resources.js';
 import { ScenarioEditor } from './scenario-editor.js';
@@ -49,10 +50,15 @@ export function courseView(root: HTMLElement, context: Context) {
   const checksButton = button('Checks', () => openChecks(), { icon: ListChecks, class: 'btn btn-ghost has-label checks-btn' });
   checksButton.append(checksCount);
   let issues: CheckIssue[] = [], checkTimer: number | undefined, pendingIssue: CheckIssue | undefined;
+  const tracker = button('Test in Track', () => {
+    if (!controller) return;
+    refreshChecks();
+    trackDialog(tracker, { project: () => structuredClone(controller!.project), blocking: issues.filter(i => i.effect === 'blocks').length, openChecks: () => openChecks(tracker) });
+  }, { icon: ClipboardCheck, class: 'btn btn-ghost has-label' });
   const exporter = button('Export', () => exportDialog(exporter), { icon: Package, class: 'btn btn-primary has-label' });
   const top = h('header', { class: 'top' }, [
     h('div', { class: 'top-l' }, [h('button', { class: 'logo-btn', attrs: { type: 'button', 'aria-label': 'Back to library' }, on: { click: () => context.toLibrary() } }, [h('img', { attrs: { src: LOGO, alt: '' } })]), crumbs]),
-    h('div', { class: 'top-r' }, [saveButton, live, h('span', { class: 'vsep' }), checksButton, preview, exporter]),
+    h('div', { class: 'top-r' }, [saveButton, live, h('span', { class: 'vsep' }), checksButton, preview, tracker, exporter]),
   ]);
   const banners = h('div');
   const canvas = h('div');
@@ -214,8 +220,8 @@ export function courseView(root: HTMLElement, context: Context) {
     const website = option(Globe, 'Website files', 'A ZIP you can put on any web server. No OpenScroll account needed to run it.', b => void publishHtml(snapshot(), status, b, 'html'));
     const pdf = option(FileText, 'PDF document', 'A static reading copy, with an optional answer key.', b => publishPdf(snapshot(), status, b));
     for (const built of [scorm12, scorm2004, website, pdf]) { built.disabled = blocking > 0; }
-    scorm12.append(next('Next: upload the ZIP to your LMS as it is. Test it first in Package Doctor if you can.'));
-    scorm2004.append(next('Next: upload the ZIP to your LMS as it is. Test it first in Package Doctor if you can.'));
+    scorm12.append(next('Next: upload the ZIP to your LMS as it is. Test it first in Package Doctor or OpenStage Track if you can.'));
+    scorm2004.append(next('Next: upload the ZIP to your LMS as it is. Test it first in Package Doctor or OpenStage Track if you can.'));
     website.append(next('Next: unzip it onto a web server and open index.html through the server.'));
     pdf.append(next('Next: check the tags in PDFRemediator before you share it.'));
     const review = button(blocking ? 'Fix the issues in Checks' : 'Review checks', () => { dialog.close(); openChecks(exporter); }, { class: 'btn btn-sm' });

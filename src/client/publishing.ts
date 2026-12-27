@@ -19,12 +19,16 @@ export function previewCourse(project:PortableProject,opener:HTMLElement,lessonI
 }
 window.addEventListener('openscroll:account',()=>dialog?.close());
 window.addEventListener('openscroll:signed-out',()=>dialog?.close());
+/** Builds one package on the server from the given edits. Nothing is saved. */
+export async function buildPackage(project:PortableProject,format:string):Promise<Blob>{
+  const response=await authorizedFetch('/api/projects/'+format,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project),signal:AbortSignal.timeout(courseTimeout(project))});
+  if(!response.ok){const data=await response.json();throw new Error(data.error ?? 'HTML export failed.');}
+  return response.blob();
+}
 export async function publishHtml(project:PortableProject,status:HTMLElement,button:HTMLButtonElement,format='html'){
   button.disabled=true;status.textContent=format==='html'?'Validating course and building the standalone HTML ZIP…':'Validating course and building the SCORM ZIP…';
   try{
-    const response=await authorizedFetch('/api/projects/'+format,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project),signal:AbortSignal.timeout(courseTimeout(project))});
-    if(!response.ok){const data=await response.json();throw new Error(data.error ?? 'HTML export failed.');}
-    const link=document.createElement('a'),url=URL.createObjectURL(await response.blob());link.href=url;link.download=`course-${format}.zip`;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    const link=document.createElement('a'),url=URL.createObjectURL(await buildPackage(project,format));link.href=url;link.download=`course-${format}.zip`;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
     status.textContent=format==='html'?'HTML ZIP prepared. Extract it and serve its folder from a static web server. Keep your editable project separately.':'SCORM ZIP prepared. Import the complete ZIP into your LMS. Test launch, score and resume there before distribution. SCORM 1.2 resume capacity is limited to 4096 characters.';
   }catch(error){status.textContent=error instanceof Error ? error.message : 'HTML export failed. Your course is unchanged.';}
   finally{button.disabled=false;}
