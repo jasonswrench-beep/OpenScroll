@@ -92,9 +92,11 @@ test('Test in Track downloads the package Export makes and says how to open it',
   await expect(dialog.getByRole('link',{name:/^Get OpenStage Track/})).toHaveAttribute('href','https://github.com/jasonswrench-beep/openstage_track/releases/latest');
   await expect(steps).toBeHidden();
   await dialog.getByLabel('Package to test').selectOption('SCORM 2004');
-  const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download test package'}).click();
+  const get=dialog.getByRole('button',{name:'Download test package'});await get.focus();
+  await page.evaluate(()=>{const w=window as unknown as {lost:boolean};w.lost=false;const look=()=>{if(document.activeElement===document.body)w.lost=true;requestAnimationFrame(look);};look();});
+  const download=page.waitForEvent('download');await page.keyboard.press('Enter');
   const file=await download;expect(file.suggestedFilename()).toBe('welcome-to-openscroll-scorm-2004.zip');
-  await expect(steps).toBeVisible();await expect(dialog.getByRole('listitem').last()).toContainText('welcome-to-openscroll-scorm-2004.zip');
+  await expect(steps).toBeVisible();await expect(get).toBeFocused();await expect(get).not.toHaveAttribute('aria-disabled');expect(await page.evaluate(()=>(window as unknown as {lost:boolean}).lost)).toBe(false);await expect(dialog.getByRole('listitem').last()).toContainText('welcome-to-openscroll-scorm-2004.zip');
   await axe(page);
   await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.keyboard.press('Escape');await expect(dialog).toBeHidden();await expect(open).toBeFocused();

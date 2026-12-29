@@ -418,6 +418,7 @@ dialog.theme-dialog{width:min(1200px,calc(100vw - 24px))}
 .lib-pick img{width:96px;height:96px;object-fit:cover;object-position:top;border-radius:50%;background:var(--panel-2)}
 .lib-places .lib-pick img{width:100%;height:auto;aspect-ratio:16/9;border-radius:var(--r-sm)}
 .lib-pick:disabled{opacity:.6;cursor:progress}
+.dlg-foot [aria-disabled=true]{opacity:.6;cursor:progress}
 .lib-group h3,.lib-name{margin:4px 0}
 .lib-set{border:0;margin:0;padding:0;min-width:0}
 .lib-set legend{font-weight:600;margin-bottom:8px}

@@ -64,10 +64,12 @@ export function openDialog(options: { title: string; body?: Child[]; actions?: D
   const foot = h('div', { class: 'dlg-foot' });
   for (const action of options.actions ?? []) {
     const element = button(action.label, async () => {
-      element.disabled = true;
+      // Not `disabled`: that drops keyboard focus to the page, so a screen reader user loses their place mid-task.
+      if (element.getAttribute('aria-disabled') === 'true') return;
+      element.setAttribute('aria-disabled', 'true');
       try { const result = await action.run(); if (result !== false) close(); }
       catch (error) { status.textContent = error instanceof Error ? error.message : 'That did not work. Try again.'; }
-      finally { element.disabled = false; }
+      finally { element.removeAttribute('aria-disabled'); }
     }, { class: action.kind === 'primary' ? 'btn btn-primary' : action.kind === 'danger' ? 'btn btn-danger' : 'btn' });
     foot.append(element);
   }
